@@ -18,6 +18,9 @@ India has ~12–13 million kirana shops, and most run on *udhaar* (store credit)
 | "Nahi, 150 tha" | Corrects the amount and confirms again |
 | "Sunita ne 500 diye" | Records a payment (with confirmation) |
 | "Mohan ka kitna baaki hai?" | *"Mohan ka baaki 120 rupaye hai."* |
+| "Sunita ka hisaab dikhao" | Opens Sunita's itemised history & reads recent entries aloud (settles counter disputes) |
+| "Sunita ko yaad dilao" | Prepares a polite Hindi WhatsApp reminder right on screen |
+| "Sabse zyada baaki kiska hai?" | Speaks who owes the most + total pending credit |
 | "Aaj ka hisaab" | *"Aaj 2,300 rupaye udhaar diya, 1,500 rupaye mile."* |
 | "Pichhla wala hatao" | Asks, then undoes the last entry |
 

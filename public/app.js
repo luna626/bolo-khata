@@ -38,6 +38,9 @@
     speechNet: { hi: ['Voice ke liye regular Google Chrome mein http://localhost:3000 kholein (ya neeche type karein).'], en: 'Voice requires regular Google Chrome with internet. Open http://localhost:3000 in Chrome, or type below.' },
     offline: { hi: ['Internet nahi hai — offline samajh raha hoon.'], en: 'No internet — using the offline parser.' },
     resetDone: { hi: ['Demo data wapas aa gaya.', 'डेमो डेटा वापस आ गया।'], en: 'Demo data restored.' },
+    topDue: { hi: ['Sabse zyada baaki {name} ka hai — ₹{bal}. Kul baaki ₹{total} hai.', 'सबसे ज़्यादा बाकी {name} का है, {bal} रुपये। कुल बाकी {total} रुपये है।'], en: '{name} owes the most — ₹{bal}. Total pending across all customers is ₹{total}.' },
+    allClear: { hi: ['Sabhi grahakon ka khata saaf hai, kuch baaki nahi.', 'सभी ग्राहकों का खाता साफ़ है, कुछ बाकी नहीं।'], en: 'All customer accounts are clear. Nothing pending.' },
+    remindReady: { hi: ['{name} ke liye ₹{bal} ka WhatsApp reminder taiyaar hai.', '{name} के लिए {bal} रुपये का व्हाट्सऐप रिमाइंडर तैयार है।'], en: 'WhatsApp reminder for {name} (₹{bal}) is ready below.' },
     reminder: { hi: 'Namaste {name} ji, aapka ₹{bal} baaki hai. Suvidha anusaar chuka dijiye. Dhanyavaad 🙏 — Bolo Khata', en: 'Hello {name}, your pending amount is ₹{bal}. Please pay when convenient. Thank you 🙏 — Bolo Khata' },
   };
   const UI = {
@@ -239,11 +242,16 @@
     showAskCard(m.show, candidates.map(c => ({ label: c.name, onClick: () => choose(c) })).concat([{ label: ui('no'), cls: 'no', onClick: () => cancel() }]));
     sayRaw(m);
   }
+  function dispatchCustomer(purpose, c, draft) {
+    if (purpose === 'balance') return answerBalance(c);
+    if (purpose === 'history') return answerHistory(c);
+    if (purpose === 'remind') return answerRemind(c);
+    draft.customerId = c.id;
+    return continueDraft(draft);
+  }
   function choose(c) {
     const pd = pending; pending = null;
-    if (pd.purpose === 'balance') return answerBalance(c);
-    pd.draft.customerId = c.id;
-    continueDraft(pd.draft);
+    dispatchCustomer(pd.purpose, c, pd.draft);
   }
   function askNewCustomer(name, draft) {
     pending = { type: 'newCustomer', name, draft };
@@ -255,7 +263,7 @@
   function askName(draft, purpose) {
     pending = { type: 'name', draft, purpose };
     const m = msg('askName');
-    showAskCard(m.show, db.customers.slice(0, 6).map(c => ({ label: c.name, onClick: () => { pending = null; if (purpose === 'balance') answerBalance(c); else { draft.customerId = c.id; continueDraft(draft); } } })));
+    showAskCard(m.show, db.customers.slice(0, 6).map(c => ({ label: c.name, onClick: () => { pending = null; dispatchCustomer(purpose, c, draft); } })));
     sayRaw(m);
   }
   function cancel() { pending = null; hideCard(); say('cancelled'); }
@@ -265,6 +273,51 @@
     const bal = balanceOf(c.id);
     if (bal <= 0) say('balanceZero', { name: c.name }); else say('balance', { name: c.name, bal: money(bal) });
     flash(c.id);
+  }
+
+  function answerHistory(c) {
+    hideCard();
+    const bal = balanceOf(c.id);
+    const txns = liveTxns().filter(t => t.customerId === c.id).sort((a, b) => b.ts - a.ts);
+    const recent = txns.slice(0, 2).map(t => {
+      const days = Math.max(0, Math.floor((Date.now() - t.ts) / 864e5));
+      const when = days === 0 ? (lang === 'en' ? 'today' : 'aaj') : (lang === 'en' ? `${days}d ago` : `${days} din pehle`);
+      const kind = t.type === 'credit' ? (lang === 'en' ? 'credit' : 'udhaar') : (lang === 'en' ? 'paid' : 'jama');
+      const items = t.items && t.items.length ? ` (${t.items.join(', ')})` : '';
+      return `${when} ₹${money(t.amount)} ${kind}${items}`;
+    });
+    const text = recent.length
+      ? (lang === 'en' ? `${c.name}'s balance is ₹${money(bal)}. Recent: ${recent.join('; ')}.` : `${c.name} ka baaki ₹${money(bal)} hai. Pichhli entries: ${recent.join('; ')}.`)
+      : (lang === 'en' ? `${c.name} has no entries yet.` : `${c.name} ki abhi koi entry nahi hai.`);
+    sayRaw({ show: text, speak: text, speakLang: lang === 'en' ? 'en' : 'hi-latin' });
+    openCustomer(c.id);
+  }
+
+  function answerRemind(c) {
+    const bal = balanceOf(c.id);
+    if (bal <= 0) { hideCard(); return say('balanceZero', { name: c.name }); }
+    const body = fmt(T.reminder[lang], { name: c.name, bal: money(bal) });
+    const href = 'https://wa.me/?text=' + encodeURIComponent(body);
+    cardEl.innerHTML = `<span class="kind ask">📲 WhatsApp</span><p class="who"></p><p class="items"></p><div class="actions"><a class="btn wa" style="margin-top:0" target="_blank" rel="noopener"></a><button class="btn no" style="flex:0 0 auto;padding:14px 18px" data-act="close">✕</button></div>`;
+    cardEl.querySelector('.who').textContent = `${c.name} · ₹${money(bal)}`;
+    cardEl.querySelector('.items').textContent = body;
+    const link = cardEl.querySelector('a.wa');
+    link.href = href;
+    link.textContent = ui('remind');
+    cardEl.querySelector('[data-act=close]').onclick = () => hideCard();
+    cardEl.classList.remove('hidden');
+    say('remindReady', { name: c.name, bal: money(bal) });
+    flash(c.id);
+  }
+
+  function answerTopDue() {
+    hideCard();
+    const ranked = db.customers.map(c => ({ c, bal: balanceOf(c.id) })).filter(x => x.bal > 0).sort((a, b) => b.bal - a.bal);
+    if (!ranked.length) return say('allClear');
+    const top = ranked[0];
+    const total = ranked.reduce((s, x) => s + x.bal, 0);
+    say('topDue', { name: top.c.name, bal: money(top.bal), total: money(total) });
+    flash(top.c.id);
   }
 
   function resolveCustomer(spoken, raw) {
@@ -344,11 +397,11 @@
       }
       case 'name': {
         const m = P.matchCustomer(text, db.customers);
-        if (m.status === 'one') { pending = null; if (pd.purpose === 'balance') return answerBalance(m.customer); pd.draft.customerId = m.customer.id; return continueDraft(pd.draft); }
+        if (m.status === 'one') { pending = null; return dispatchCustomer(pd.purpose, m.customer, pd.draft); }
         if (m.status === 'many') return askChoose(m.candidates, pd.draft, pd.purpose);
         if (r.no) return cancel();
         const guess = P.parse(text).customer;
-        if (pd.purpose === 'balance') { pending = null; hideCard(); return say('notFound', { name: guess || text }); }
+        if (pd.purpose !== 'entry') { pending = null; hideCard(); return say('notFound', { name: guess || text }); }
         if (guess) return askNewCustomer(guess, pd.draft);
         return askName(pd.draft, pd.purpose);
       }
@@ -388,13 +441,17 @@
         showAskCard(m.show, [{ label: ui('yes'), cls: 'yes', onClick: () => handleText('haan', true, true) }, { label: ui('no'), cls: 'no', onClick: () => handleText('nahi', true, true) }]);
         return sayRaw(m);
       }
-      case 'balance': {
+      case 'balance':
+      case 'history':
+      case 'remind': {
         const m = resolveCustomer(r.customer, text);
-        if (m.status === 'one') return answerBalance(m.customer);
-        if (m.status === 'many') return askChoose(m.candidates, null, 'balance');
+        if (m.status === 'one') return dispatchCustomer(r.intent, m.customer, null);
+        if (m.status === 'many') return askChoose(m.candidates, null, r.intent);
         if (r.customer) { hideCard(); return say('notFound', { name: r.customer }); }
-        return askName(null, 'balance');
+        return askName(null, r.intent);
       }
+      case 'top_due':
+        return answerTopDue();
       case 'credit':
       case 'payment':
         return continueDraft({ type: r.intent, amount: r.amount, items: r.items || [], spoken: r.customer, raw: text, lowConf: (r.confidence || 0) < LOW_CONF });

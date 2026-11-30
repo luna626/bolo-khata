@@ -102,7 +102,10 @@
   const KW = {
     credit: ['udhaar', 'udhar', 'udhaari', 'credit', 'likho', 'likh', 'likhdo', 'khate', 'khata', 'baki', 'bakaya'],
     payment: ['diye', 'die', 'diya', 'jama', 'jamaa', 'mile', 'mila', 'paid', 'pay', 'payment', 'wapas', 'vapas', 'lautaye', 'chukaye', 'received', 'gave', 'returned', 'deposit'],
-    query: ['kitna', 'kitana', 'kitne', 'kitane', 'balance', 'much', 'bataao', 'batao', 'dikhao', 'check', 'owe', 'owes'],
+    query: ['kitna', 'kitana', 'kitne', 'kitane', 'balance', 'much', 'bataao', 'batao', 'check', 'owe', 'owes'],
+    remind: ['yaad', 'yad', 'dilao', 'dilaao', 'remind', 'reminder', 'whatsapp', 'message', 'bhejo', 'msg'],
+    history: ['dikhao', 'dikhaao', 'history', 'kab', 'liya', 'list', 'detail', 'details', 'purana', 'parchi', 'receipt'],
+    topDue: ['sabse', 'zyada', 'jyada', 'jada', 'most', 'highest', 'top', 'kiska', 'maximum', 'who'],
     summary: ['hisaab', 'hisab', 'summary', 'today', 'total'],
     today: ['aaj', 'aj', 'today'],
     undo: ['hatao', 'hataao', 'hata', 'mitao', 'mita', 'undo', 'cancel', 'delete', 'remove', 'pichhla', 'pichla', 'last'],
@@ -230,7 +233,7 @@
   }
 
   function guessNewName(tokens) {
-    const allKw = [].concat(KW.credit, KW.payment, KW.query, KW.summary, KW.undo, KW.yes, KW.no, KW.rupee, KW.units, KW.today);
+    const allKw = [].concat(KW.credit, KW.payment, KW.query, KW.remind, KW.history, KW.topDue, KW.summary, KW.undo, KW.yes, KW.no, KW.rupee, KW.units, KW.today);
     const name = [];
     for (const t of tokens) {
       if (isStop(t) || wordValue(t) || tokenIs(t, allKw) || ITEMS.some(it => light(it) === light(t))) {
@@ -257,6 +260,9 @@
 
     let intent = 'unclear';
     if (has(KW.undo) && !amount) intent = 'undo';
+    else if (has(KW.remind) && !amount) intent = 'remind';
+    else if (has(KW.topDue) && !amount && !customerSpoken) intent = 'top_due';
+    else if (has(KW.history) && !amount) intent = 'history';
     else if (has(KW.summary) && !amount) intent = (has(KW.today) || !customerSpoken) ? 'summary' : 'balance';
     else if (has(KW.query) && !amount) intent = customerSpoken ? 'balance' : (has(KW.today) ? 'summary' : 'balance');
     else if (has(KW.payment) && amount) intent = 'payment';

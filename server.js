@@ -34,10 +34,11 @@ function readBody(req) {
 }
 
 const SYSTEM_PROMPT = `You convert a kirana shopkeeper's spoken command (Hindi, Hinglish, English, or Devanagari script, possibly with speech-recognition mistakes) into JSON for a credit ledger (udhaar khata).
-Return ONLY JSON: {"intent": "credit"|"payment"|"balance"|"summary"|"undo"|"unclear", "customer": string, "amount": number|null, "items": string[], "confidence": number}
+Return ONLY JSON: {"intent": "credit"|"payment"|"balance"|"summary"|"undo"|"history"|"remind"|"top_due"|"unclear", "customer": string, "amount": number|null, "items": string[], "confidence": number}
 Rules:
 - credit = goods given on credit / udhaar / likho. payment = customer paid money (diye, jama, mile, paid).
 - balance = asking how much a customer owes (kitna baaki). summary = today's totals (aaj ka hisaab). undo = remove last entry (pichhla hatao).
+- history = show/read a customer's past entries or settle "kab liya tha" (hisaab dikhao, history). remind = send WhatsApp payment reminder (yaad dilao, remind). top_due = who owes the most (sabse zyada baaki kiska hai).
 - customer: the customer's name in Latin script, matched to the known customer list when it sounds similar (accents, missing 'h', nicknames like "bhaiya" removed). Empty string if none.
 - amount: rupee amount only, not quantities like "do kilo". Convert Hindi/English number words ("ek sau assi" = 180, "one eighty" = 180).
 - items: short item phrases if mentioned, e.g. ["2 kilo chawal", "1 tel"].
@@ -58,7 +59,7 @@ async function geminiParse(text, customers) {
     const j = await r.json();
     const raw = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
     const out = JSON.parse(raw.replace(/^```json|```$/g, '').trim());
-    const intents = ['credit', 'payment', 'balance', 'summary', 'undo', 'unclear'];
+    const intents = ['credit', 'payment', 'balance', 'summary', 'undo', 'history', 'remind', 'top_due', 'unclear'];
     return {
       intent: intents.includes(out.intent) ? out.intent : 'unclear',
       customer: typeof out.customer === 'string' ? out.customer : '',

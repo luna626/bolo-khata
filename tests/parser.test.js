@@ -21,6 +21,12 @@ const cases = [
   ['ek sau assi rupaye Fatima ke khate mein likho', 'credit', 180, 'one', 'Fatima'],
   ['fatima ne one eighty diye', 'payment', 180, 'one', 'Fatima'],
   ['Pooja ko 90 rupaye udhaar', 'credit', 90, 'none'],
+  ['Sunita ka hisaab dikhao', 'history', null, 'one', 'Sunita'],
+  ['Sunita ne kab liya?', 'history', null, 'one', 'Sunita'],
+  ['Sunita ko yaad dilao', 'remind', null, 'one', 'Sunita'],
+  ['Remind Sunita on WhatsApp', 'remind', null, 'one', 'Sunita'],
+  ['Sabse zyada baaki kiska hai?', 'top_due', null],
+  ['Who owes the most?', 'top_due', null],
 ];
 
 let pass = 0;
