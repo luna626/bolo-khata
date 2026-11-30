@@ -24,7 +24,7 @@ India has ~12–13 million kirana shops, and most run on *udhaar* (store credit)
 Customer screen: full history plus a **WhatsApp reminder** button with a polite Hindi message.
 
 ### When things go wrong (built in)
-- **Nothing heard / noisy:** push-to-talk (hold the mic or Space) so chatter isn't recorded. Empty audio → *"Aawaz saaf nahi aayi, dobara boliye."*
+- **Nothing heard / noisy:** tap **Bolo** to start and tap again to stop (or hold **Spacebar** on a laptop), so background chatter isn't recorded between commands. Empty audio → *"Aawaz saaf nahi aayi, dobara boliye."*
 - **Accents / spelling:** phonetic + fuzzy name matching ("Rames", "Ramesh bhaiya" → Ramesh), and Devanagari is transliterated, so "रमेश" matches "Ramesh".
 - **Two similar names:** *"Ramesh Kumar ya Ramesh Yadav?"* with big buttons. You can answer by voice ("Yadav", "doosra") or tap.
 - **Unknown name:** *"Naya grahak Pooja banaun?"*
@@ -42,7 +42,7 @@ git clone <this-repo-url>
 cd bolo-khata
 docker compose up --build
 ```
-Open **http://localhost:3000** in **Google Chrome** (desktop or Android) and allow the microphone.
+Open **http://localhost:3000** in **Google Chrome** (desktop or Android) and allow the microphone. Tap **Bolo** once to start speaking and tap again when done (or hold **Spacebar** on a laptop).
 
 - No `.env` and no API keys are needed. The app starts and works fully with its built-in offline Hindi/Hinglish parser, and the status pill shows **"Offline parser (key not set)"**.
 - Without Docker: `node server.js` (Node 18+, no `npm install` needed).

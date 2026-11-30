@@ -11,8 +11,8 @@
   // ---------------- i18n ----------------
   // show = text on screen, speak = text for Hindi TTS voice (Devanagari)
   const T = {
-    greet: { hi: ['Namaste! Mic dabaa ke boliye.', 'नमस्ते! माइक दबा के बोलिए।'], en: 'Hello! Hold the mic and speak.' },
-    listening: { hi: ['Sun raha hoon…'], en: 'Listening…' },
+    greet: { hi: ['Namaste! Bolo par tap karein aur boliye (ya Spacebar dabaa kar rakhein).', 'नमस्ते! बोलो पर टैप करें और बोलिए।'], en: 'Hello! Tap Bolo to speak, tap again when done (or hold Spacebar).' },
+    listening: { hi: ['Sun raha hoon… bolne ke baad dubara tap karein'], en: 'Listening… tap again when done' },
     thinking: { hi: ['Samajh raha hoon…'], en: 'Understanding…' },
     notHeard: { hi: ['Aawaz saaf nahi aayi, mic ke paas dobara boliye.', 'आवाज़ साफ़ नहीं आई, माइक के पास दोबारा बोलिए।'], en: "I couldn't hear clearly. Please speak again, closer to the mic." },
     confirmCredit: { hi: ['{name}, ₹{amt} udhaar. Naya baaki ₹{bal}. Sahi hai?', '{name}, {amt} रुपये उधार। नया बाकी {bal} रुपये। सही है?'], en: '{name}, ₹{amt} on credit. New balance ₹{bal}. Is that right?' },
@@ -47,7 +47,7 @@
     todayPaid: { hi: 'Aaj paise mile', en: 'Received today' },
     customers: { hi: 'Grahak', en: 'Customers' },
     bolo: { hi: 'Bolo', en: 'Speak' },
-    hint: { hi: 'Ek baar tap karein aur boliye · ya Spacebar dabayein', en: 'Tap once and speak · or hold Spacebar' },
+    hint: { hi: 'Bolo par tap karein (bolne ke baad dubara tap) · ya Spacebar dabaa kar rakhein', en: 'Tap Bolo to start/stop · or hold Spacebar' },
     send: { hi: 'Bhejo', en: 'Send' },
     remind: { hi: '📲 Yaad dilao (WhatsApp)', en: '📲 Send reminder (WhatsApp)' },
     tryThis: { hi: 'Aise boliye', en: 'Try saying' },
