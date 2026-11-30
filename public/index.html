@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c2410c">
+  <title>Bolo Khata – बोलो खाता</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <img src="icon.svg" alt="" class="logo">
+        <div>
+          <h1>बोलो खाता <span>Bolo Khata</span></h1>
+          <p class="tag" data-i18n="tagline">Bas bolo, hisaab ho gaya</p>
+        </div>
+      </div>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="hi" class="on">हिंदी</button>
+        <button data-lang="en">EN</button>
+      </div>
+    </header>
+
+    <div class="status-row">
+      <span id="aiPill" class="pill">…</span>
+      <button id="resetBtn" class="link" data-i18n="reset">Demo reset</button>
+    </div>
+
+    <section class="today" aria-label="Today">
+      <div class="stat red">
+        <span class="label" data-i18n="todayCredit">Aaj udhaar diya</span>
+        <strong id="todayCredit">₹0</strong>
+      </div>
+      <div class="stat green">
+        <span class="label" data-i18n="todayPaid">Aaj paise mile</span>
+        <strong id="todayPaid">₹0</strong>
+      </div>
+    </section>
+
+    <section id="chat" class="chat" aria-live="polite"></section>
+
+    <section id="card" class="card hidden" aria-live="assertive"></section>
+
+    <section class="customers">
+      <div class="sec-head">
+        <h2 data-i18n="customers">Grahak</h2>
+        <span id="totalDue" class="muted"></span>
+      </div>
+      <ul id="custList" class="cust-list"></ul>
+    </section>
+
+    <div class="spacer"></div>
+  </div>
+
+  <footer class="micbar">
+    <div id="live" class="live" aria-live="polite"></div>
+    <div class="mic-row">
+      <button id="kbBtn" class="round small" aria-label="Type instead" title="Type instead">⌨️</button>
+      <button id="micBtn" class="mic" aria-label="Hold to speak">
+        <span class="mic-icon">🎤</span>
+        <span class="mic-label" data-i18n="bolo">Bolo</span>
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button id="helpBtn" class="round small" aria-label="Examples" title="Examples">?</button>
+    </div>
+    <p id="micHint" class="hint" data-i18n="hint">Dabaa ke rakhein aur boliye · ya ek baar tap karein</p>
+    <form id="textForm" class="text-form hidden" autocomplete="off">
+      <input id="textInput" type="text" placeholder="Ramesh, 180 rupaye udhaar" aria-label="Type a command">
+      <button type="submit" data-i18n="send">Bhejo</button>
+    </form>
+  </footer>
+
+  <dialog id="custModal" class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="mName"></h3>
+        <p id="mBal" class="m-bal"></p>
+      </div>
+      <button class="round small" id="mClose" aria-label="Close">✕</button>
+    </div>
+    <ul id="mHistory" class="history"></ul>
+    <a id="mRemind" class="btn wa" target="_blank" rel="noopener" data-i18n="remind">📲 Yaad dilao (WhatsApp)</a>
+  </dialog>
+
+  <dialog id="helpModal" class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="tryThis">Aise boliye</h3>
+      <button class="round small" id="hClose" aria-label="Close">✕</button>
+    </div>
+    <ul class="examples">
+      <li>“Ramesh Yadav, do kilo chawal aur ek tel, 180 rupaye udhaar”</li>
+      <li>“Sunita ne 500 rupaye diye”</li>
+      <li>“Mohan ka kitna baaki hai?”</li>
+      <li>“Aaj ka hisaab”</li>
+      <li>“Pichhla wala hatao”</li>
+      <li>“Fatima paid one fifty”</li>
+      <li>“रमेश कुमार को 60 रुपये उधार”</li>
+    </ul>
+    <p class="muted small-text" data-i18n="helpNote">Har paise wali entry pehle bol ke sunayi jaati hai. “Haan” bolne par hi save hoti hai.</p>
+  </dialog>
+
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

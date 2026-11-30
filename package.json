@@ -1,0 +1,15 @@
+{
+  "name": "bolo-khata",
+  "version": "1.0.0",
+  "description": "Voice-first udhaar (credit) ledger for Indian kirana shops – speak in Hindi, Hinglish or English.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/parser.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

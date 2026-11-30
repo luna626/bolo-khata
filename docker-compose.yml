@@ -1,0 +1,13 @@
+services:
+  bolo-khata:
+    build: .
+    container_name: bolo-khata
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional. Leave empty to use the built-in offline parser.
+      # Values are read from a local .env file if one exists (see .env.example).
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - PORT=3000
+    restart: unless-stopped
