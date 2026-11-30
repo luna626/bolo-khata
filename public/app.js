@@ -35,6 +35,7 @@
     notFound: { hi: ['"{name}" naam ka koi grahak nahi mila.', '{name} नाम का कोई ग्राहक नहीं मिला।'], en: 'No customer named "{name}".' },
     noSpeech: { hi: ['Is browser mein voice nahi chalta. Chrome use karein, ya ⌨️ se likhein.'], en: 'Voice is not supported in this browser. Use Chrome, or type with ⌨️.' },
     micDenied: { hi: ['Mic ki permission chahiye. Browser mein allow karein.'], en: 'Microphone permission is needed. Please allow it in the browser.' },
+    speechNet: { hi: ['Voice ke liye regular Google Chrome mein http://localhost:3000 kholein (ya neeche type karein).'], en: 'Voice requires regular Google Chrome with internet. Open http://localhost:3000 in Chrome, or type below.' },
     offline: { hi: ['Internet nahi hai — offline samajh raha hoon.'], en: 'No internet — using the offline parser.' },
     resetDone: { hi: ['Demo data wapas aa gaya.', 'डेमो डेटा वापस आ गया।'], en: 'Demo data restored.' },
     reminder: { hi: 'Namaste {name} ji, aapka ₹{bal} baaki hai. Suvidha anusaar chuka dijiye. Dhanyavaad 🙏 — Bolo Khata', en: 'Hello {name}, your pending amount is ₹{bal}. Please pay when convenient. Thank you 🙏 — Bolo Khata' },
@@ -46,7 +47,7 @@
     todayPaid: { hi: 'Aaj paise mile', en: 'Received today' },
     customers: { hi: 'Grahak', en: 'Customers' },
     bolo: { hi: 'Bolo', en: 'Speak' },
-    hint: { hi: 'Dabaa ke rakhein aur boliye · ya ek baar tap karein', en: 'Hold and speak · or tap once' },
+    hint: { hi: 'Ek baar tap karein aur boliye · ya Spacebar dabayein', en: 'Tap once and speak · or hold Spacebar' },
     send: { hi: 'Bhejo', en: 'Send' },
     remind: { hi: '📲 Yaad dilao (WhatsApp)', en: '📲 Send reminder (WhatsApp)' },
     tryThis: { hi: 'Aise boliye', en: 'Try saying' },
@@ -443,6 +444,7 @@
       const text = (finalText + ' ' + interimText).trim();
       $('#live').textContent = '';
       if (hadError === 'not-allowed' || hadError === 'service-not-allowed') return say('micDenied');
+      if (hadError === 'network' || hadError === 'audio-capture') { $('#textForm').classList.remove('hidden'); return say('speechNet'); }
       if (!text) return say('notHeard');
       handleText(text, false);
     };
@@ -455,14 +457,15 @@
 
   micBtn.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (listening && toggleMode) { stopListening(); return; }
+    if (listening) { stopListening(); return; }
     pressedAt = Date.now();
+    toggleMode = false;
     startListening();
   });
   const release = () => {
     if (!listening || toggleMode) return;
-    if (Date.now() - pressedAt < 350) { toggleMode = true; return; } // quick tap = tap-to-talk, tap again to stop
-    setTimeout(stopListening, 250); // small tail so the last word isn't cut
+    if (Date.now() - pressedAt < 600) { toggleMode = true; return; } // tap = stays on until tapped again
+    setTimeout(stopListening, 250);
   };
   micBtn.addEventListener('pointerup', release);
   micBtn.addEventListener('pointercancel', release);
